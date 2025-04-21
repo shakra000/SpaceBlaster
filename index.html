@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Space Blaster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <div id="start-screen">
+            <h1>RETRO SPACE BLASTER</h1>
+            <button id="start-button">START GAME</button>
+            <div class="instructions">
+                <p>Use ← → arrows to move</p>
+                <p>Press SPACE to shoot</p>
+            </div>
+        </div>
+        
+        <div id="game-over">
+            <h1>GAME OVER</h1>
+            <div class="high-score" id="final-score">SCORE: 0</div>
+            <button id="restart-button">PLAY AGAIN</button>
+        </div>
+        
+        <div id="score-display">SCORE: <span id="score">0</span></div>
+        <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Sound effects -->
+    <audio id="shoot-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-short-laser-gun-shot-1670.mp3"></audio>
+    <audio id="explosion-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-explosion-2759.mp3"></audio>
+    <audio id="game-over-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-retro-arcade-lose-2027.mp3"></audio>
+
+    <script src="game.js"></script>
+</body>
+</html>
