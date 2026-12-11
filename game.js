@@ -9,10 +9,58 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreDisplay = document.getElementById('score');
     const finalScoreDisplay = document.getElementById('final-score');
     
-    // Sound effects
-    const shootSound = document.getElementById('shoot-sound');
-    const explosionSound = document.getElementById('explosion-sound');
-    const gameOverSound = document.getElementById('game-over-sound');
+    // Sound effects, generated with the Web Audio API so the game needs no audio files
+    let audioCtx = null;
+    function getAudio() {
+        if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+    function playSound(kind) {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const gain = ac.createGain();
+        gain.connect(ac.destination);
+        if (kind === 'shoot') {
+            const osc = ac.createOscillator();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(1100, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        } else if (kind === 'explosion') {
+            const len = Math.floor(ac.sampleRate * 0.5);
+            const buffer = ac.createBuffer(1, len, ac.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buffer;
+            gain.gain.setValueAtTime(0.22, now);
+            src.connect(gain);
+            src.start(now);
+        } else if (kind === 'gameover') {
+            [440, 330, 220].forEach((f, i) => {
+                const osc = ac.createOscillator();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(f, now + i * 0.18);
+                gain.gain.setValueAtTime(0.09, now + i * 0.18);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.17);
+                osc.connect(gain);
+                osc.start(now + i * 0.18);
+                osc.stop(now + i * 0.18 + 0.18);
+            });
+        }
+    }
     
     // Set canvas size based on container
     function resizeCanvas() {
@@ -196,8 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
             width: bulletSize,
             height: bulletSize * 2
         });
-        shootSound.currentTime = 0;
-        shootSound.play();
+        playSound('shoot');
     }
     
     function updateBullets() {
@@ -312,8 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         score += 100 * enemies[j].type;
                         scoreDisplay.textContent = score;
                         enemies.splice(j, 1);
-                        explosionSound.currentTime = 0;
-                        explosionSound.play();
+                        playSound('explosion');
                     }
                     
                     bullets.splice(i, 1);
@@ -348,7 +394,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         finalScoreDisplay.textContent = `SCORE: ${score} | HIGH: ${highScore}`;
         gameOverScreen.style.display = 'flex';
-        gameOverSound.currentTime = 0;
-        gameOverSound.play();
+        playSound('gameover');
     }
 });
